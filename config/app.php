@@ -98,7 +98,7 @@ return [
         'default' => [
             'className' => FileLogger::class,
             'path' => LOG,
-            'levels' => ['emergency', 'alert', 'critical', 'error', 'warning'],
+            'levels' => ['emergency', 'alert', 'critical', 'error', 'warning', 'notice'],
         ],
         'queries' => [
             'className' => FileLogger::class,
@@ -125,6 +125,7 @@ return [
             'host' => env('REDIS_HOST', '127.0.0.1'),
             'password' => env('REDIS_PASSWORD', ''),
             'port' => (int) env('REDIS_PORT', '6379'),
+            'signingKey' => env('QUEUE_SIGNING_KEY'),
         ],
     ],
     'Session' => [

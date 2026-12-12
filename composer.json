@@ -18,7 +18,7 @@
     ],
     "require": {
         "php": ">=8.6",
-        "fyre/framework": "^2.0"
+        "fyre/framework": "^3.0"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.95",

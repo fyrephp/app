@@ -2,6 +2,17 @@
 
 This file records user-visible changes to the FyrePHP application skeleton. Internal refactors, test-only changes, and other changes that do not affect users are omitted.
 
+## Unreleased
+
+### Added
+
+- Set `QUEUE_SIGNING_KEY` to sign Redis jobs and retained failures.
+
+### Changed
+
+- Require FyreFramework 3.0 or later in the 3.x series.
+- Include notices and deprecations in the default application log.
+
 ## 2.0.0 - 2026-11-25
 
 ### Changed

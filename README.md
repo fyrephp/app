@@ -20,7 +20,7 @@
 
 ## Getting started
 
-This skeleton uses FyreFramework 2.0 and requires PHP 8.6 or later, the `intl`, `mbstring`, and `sodium` extensions, and Composer.
+This skeleton uses FyreFramework 3.0 and requires PHP 8.6 or later, the `intl`, `mbstring`, and `sodium` extensions, and Composer.
 
 Create a new application with Composer:
 
@@ -52,7 +52,9 @@ Use `./bin/fyre server --help` to list server options.
 
 | Path | Purpose |
 | --- | --- |
-| `app/Application.php` | Application bootstrap and middleware configuration. |
+| `autoload.php` | Shared application initialization and configuration loading. |
+| `app/Application.php` | Application boot hook and HTTP middleware. |
+| `bin/fyre` | Development server and console commands. |
 | `config/routes.php` | Route definitions, including the welcome page route. |
 | `config/app.php` | Application and service settings. |
 | `config/bootstrap.php` | Environment loading and global defaults. |
@@ -62,7 +64,11 @@ Use `./bin/fyre server --help` to list server options.
 
 ## Configuration
 
-Configure application defaults and services in `config/app.php`. Use `config/.env` for environment-specific values; `config/.env.example` lists the available application, database, SMTP, Redis, session, and CSRF settings. Existing process environment variables take precedence over the file.
+Configure application defaults and services in `config/app.php`. Use `config/.env` for environment-specific values; `config/.env.example` lists the available application, database, SMTP, Redis, queue, session, and CSRF settings. Existing process environment variables take precedence over the file.
+
+The default logger records PHP notices and deprecations at the `notice` level. Set `Error.strictNotices` or `Error.strictDeprecations` to `true` in `config/app.php` to turn them into exceptions.
+
+To sign Redis jobs, set `QUEUE_SIGNING_KEY` to the same secret on every producer and worker. Leave it empty for unsigned queues. Before enabling signing or changing keys, follow [Signing Redis messages](https://github.com/fyrephp/framework/blob/v3.0.0/docs/queue/index.md#signing-redis-messages) to handle existing jobs and failures.
 
 Session, CSRF, and authentication middleware are optional and can be enabled in `app/Application.php` after configuring their services. Set a stable `CSRF_SALT` before enabling CSRF protection, and disable the relevant secure cookie settings when developing over plain HTTP.
 
@@ -76,9 +82,9 @@ Set `APP_DEBUG=0` in production. Use the built-in server for local development o
 
 Continue with the FyreFramework guides:
 
-- [Getting Started](https://github.com/fyrephp/framework/blob/main/docs/getting-started.md)
-- [Routing](https://github.com/fyrephp/framework/blob/main/docs/routing/index.md)
-- [Deployment](https://github.com/fyrephp/framework/blob/main/docs/deployment.md)
+- [Getting Started](https://github.com/fyrephp/framework/blob/v3.0.0/docs/getting-started.md)
+- [Routing](https://github.com/fyrephp/framework/blob/v3.0.0/docs/routing/index.md)
+- [Deployment](https://github.com/fyrephp/framework/blob/v3.0.0/docs/deployment.md)
 
 ## Development checks
 
@@ -102,7 +108,7 @@ Cache is disabled by default. Add `Fyre\TestSuite\Traits\CacheTestTrait` to test
 
 HTTP integration tests render error responses by default. Call `$this->disableErrorRendering()` when expecting the original exception; rendering is restored automatically during cleanup. Put `expectException()` and, where practical, `expectExceptionMessageIs()` before the operation being tested.
 
-See the framework's [test configuration guide](https://github.com/fyrephp/framework/blob/v2.0.0/docs/testing/configuration.md) for the APIs and lifecycle details.
+See the framework's [test configuration guide](https://github.com/fyrephp/framework/blob/v3.0.0/docs/testing/configuration.md) for the APIs and lifecycle details.
 
 ## License
 
