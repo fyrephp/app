@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f87ab5ab4ef842c427537cb8871a8024",
+    "content-hash": "52445593b2e1214eca08b84cc5a62aa8",
     "packages": [
         {
             "name": "fyre/framework",
-            "version": "v2.0.0",
+            "version": "v3.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/fyrephp/framework.git",
-                "reference": "7637321fbdfa97222d70c50ff7bbe5ebb2a35c4a"
+                "reference": "ac92ea1ffdf5cfdd6d35c2db762cc3201481722b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fyrephp/framework/zipball/7637321fbdfa97222d70c50ff7bbe5ebb2a35c4a",
-                "reference": "7637321fbdfa97222d70c50ff7bbe5ebb2a35c4a",
+                "url": "https://api.github.com/repos/fyrephp/framework/zipball/ac92ea1ffdf5cfdd6d35c2db762cc3201481722b",
+                "reference": "ac92ea1ffdf5cfdd6d35c2db762cc3201481722b",
                 "shasum": ""
             },
             "require": {
@@ -54,6 +54,7 @@
             "suggest": {
                 "ext-curl": "Required to use client requests.",
                 "ext-exif": "Required to detect EXIF orientation for image manipulation.",
+                "ext-fileinfo": "Required to detect MIME types when storing uploads.",
                 "ext-gd": "Required to use image manipulation.",
                 "ext-memcached": "Required to use Memcached cache handler.",
                 "ext-openssl": "Required to use OpenSSL encryption handler.",
@@ -107,10 +108,10 @@
             ],
             "support": {
                 "issues": "https://github.com/fyrephp/framework/issues",
-                "source": "https://github.com/fyrephp/framework/tree/v2.0.0"
+                "source": "https://github.com/fyrephp/framework/tree/v3.0.0"
             },
-            "time": "2026-11-25T07:31:48+00:00",
-            "published-time": "2026-11-25T07:35:50+00:00"
+            "time": "2026-12-12T08:31:32+00:00",
+            "published-time": "2026-12-12T08:35:38+00:00"
         },
         {
             "name": "psr/container",
