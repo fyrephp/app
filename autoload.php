@@ -20,6 +20,7 @@ define('APP', Path::join(ROOT, 'app'));
 define('CONFIG', Path::join(ROOT, 'config'));
 define('LANG', Path::join(ROOT, 'lang'));
 define('LOG', Path::join(ROOT, 'log'));
+define('STORAGE', Path::join(ROOT, 'storage'));
 define('TEMPLATES', Path::join(ROOT, 'templates'));
 define('TMP', Path::join(ROOT, 'tmp'));
 

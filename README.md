@@ -20,7 +20,7 @@
 
 ## Getting started
 
-This skeleton uses FyreFramework 3.0 and requires PHP 8.6 or later, the `intl`, `mbstring`, and `sodium` extensions, and Composer.
+This skeleton uses FyreFramework 4.0 and requires PHP 8.6 or later, the `intl`, `mbstring`, and `sodium` extensions, and Composer.
 
 Create a new application with Composer:
 
@@ -56,21 +56,51 @@ Use `./bin/fyre server --help` to list server options.
 | `app/Application.php` | Application boot hook and HTTP middleware. |
 | `bin/fyre` | Development server and console commands. |
 | `config/routes.php` | Route definitions, including the welcome page route. |
+| `config/schedule.php` | Scheduled commands and jobs. |
 | `config/app.php` | Application and service settings. |
 | `config/bootstrap.php` | Environment loading and global defaults. |
 | `templates/` | Welcome and error page templates. |
 | `public/` | Web document root, including the front controller and public assets. |
+| `storage/files/` | Local files written by the default storage handler. |
 | `tests/TestCase/` | Application tests. |
 
 ## Configuration
 
-Configure application defaults and services in `config/app.php`. Use `config/.env` for environment-specific values; `config/.env.example` lists the available application, database, SMTP, Redis, queue, session, and CSRF settings. Existing process environment variables take precedence over the file.
+Configure application defaults and services in `config/app.php`. Use `config/.env` for environment-specific values. See `config/.env.example` for the available settings. Existing process environment variables take precedence over the file.
 
 The default logger records PHP notices and deprecations at the `notice` level. Set `Error.strictNotices` or `Error.strictDeprecations` to `true` in `config/app.php` to turn them into exceptions.
 
-To sign Redis jobs, set `QUEUE_SIGNING_KEY` to the same secret on every producer and worker. Leave it empty for unsigned queues. Before enabling signing or changing keys, follow [Signing Redis messages](https://github.com/fyrephp/framework/blob/v3.0.0/docs/queue/index.md#signing-redis-messages) to handle existing jobs and failures.
-
 Session, CSRF, and authentication middleware are optional and can be enabled in `app/Application.php` after configuring their services. Set a stable `CSRF_SALT` before enabling CSRF protection, and disable the relevant secure cookie settings when developing over plain HTTP.
+
+### Signed URLs
+
+Set `ROUTE_SIGNING_KEY` to a dedicated random secret shared by all application servers before enabling [signed URLs](https://github.com/fyrephp/framework/blob/v4.0.0/docs/routing/url-generation.md#signed-urls). Set `signed: true` on a named route or use a lifetime in seconds such as `signed: 900`. Changing the key invalidates existing links.
+
+### File storage
+
+The [`storage()` helper](https://github.com/fyrephp/framework/blob/v4.0.0/docs/storage/index.md) uses `Storage.default` and stores files under `storage/files/`, outside the web root. The handler creates the directory on first use. Give the PHP process write access and preserve this directory across deployments.
+
+### Queues
+
+Redis is the default queue backend. To use a [database queue](https://github.com/fyrephp/framework/blob/v4.0.0/docs/queue/index.md#database), configure the default database and replace the `default` entry under `Queue` in `config/app.php` with the following settings.
+
+```php
+'default' => [
+    'className' => Fyre\Queue\Handlers\DatabaseQueue::class,
+    'connectionKey' => 'default',
+    'signingKey' => env('QUEUE_SIGNING_KEY'),
+],
+```
+
+Run `./bin/fyre db:queue:setup` once to create the queue tables, then start a worker with `./bin/fyre queue:worker`. Switching handlers leaves existing jobs in their original backend.
+
+Both backends support [signed queue messages](https://github.com/fyrephp/framework/blob/v4.0.0/docs/queue/index.md#signing-queue-messages). Set `QUEUE_SIGNING_KEY` to the same secret on every producer and worker. Leave it empty for unsigned queues. Follow the signing guide before enabling signing or rotating keys with existing jobs or failures.
+
+### Scheduled tasks
+
+The default schedule in `config/schedule.php` runs `db:lock:purge` daily at 02:00 UTC to remove expired database locks. If your application has no database connection, remove this task before starting the scheduler.
+
+Run `./bin/fyre schedule:list` to preview the next run times. To [run scheduled tasks](https://github.com/fyrephp/framework/blob/v4.0.0/docs/console/scheduling.md), configure one cron entry to run `./bin/fyre schedule:run` from the project root every minute.
 
 ## Hosting
 
@@ -82,9 +112,9 @@ Set `APP_DEBUG=0` in production. Use the built-in server for local development o
 
 Continue with the FyreFramework guides:
 
-- [Getting Started](https://github.com/fyrephp/framework/blob/v3.0.0/docs/getting-started.md)
-- [Routing](https://github.com/fyrephp/framework/blob/v3.0.0/docs/routing/index.md)
-- [Deployment](https://github.com/fyrephp/framework/blob/v3.0.0/docs/deployment.md)
+- [Getting Started](https://github.com/fyrephp/framework/blob/v4.0.0/docs/getting-started.md)
+- [Routing](https://github.com/fyrephp/framework/blob/v4.0.0/docs/routing/index.md)
+- [Deployment](https://github.com/fyrephp/framework/blob/v4.0.0/docs/deployment.md)
 
 ## Development checks
 
@@ -108,7 +138,7 @@ Cache is disabled by default. Add `Fyre\TestSuite\Traits\CacheTestTrait` to test
 
 HTTP integration tests render error responses by default. Call `$this->disableErrorRendering()` when expecting the original exception; rendering is restored automatically during cleanup. Put `expectException()` and, where practical, `expectExceptionMessageIs()` before the operation being tested.
 
-See the framework's [test configuration guide](https://github.com/fyrephp/framework/blob/v3.0.0/docs/testing/configuration.md) for the APIs and lifecycle details.
+See the framework's [test configuration guide](https://github.com/fyrephp/framework/blob/v4.0.0/docs/testing/configuration.md) for the APIs and lifecycle details.
 
 ## License
 

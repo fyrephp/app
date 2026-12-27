@@ -2,6 +2,7 @@
 config/.env
 language/
 log/
+storage/
 tmp/
 
 # Dependencies

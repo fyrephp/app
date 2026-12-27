@@ -2,6 +2,22 @@
 
 This file records user-visible changes to the FyrePHP application skeleton. Internal refactors, test-only changes, and other changes that do not affect users are omitted.
 
+## 4.0.0 - 2026-12-28
+
+### Added
+
+- Set `ROUTE_SIGNING_KEY` to enable signed URLs on named routes.
+- Store application files under `storage/files/` with the default local storage handler.
+- Register scheduled commands and jobs in `config/schedule.php`. The default schedule purges expired database locks daily at 02:00 UTC.
+
+### Changed
+
+- Require FyreFramework 4.0 or later in the 4.x series.
+
+### Fixed
+
+- Return HTTP 400 when the incoming request cannot be constructed for error rendering.
+
 ## 3.0.0 - 2026-12-12
 
 ### Added

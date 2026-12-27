@@ -5,10 +5,12 @@ use Fyre\Auth\Authenticators\SessionAuthenticator;
 use Fyre\Cache\Handlers\File\FileCacher;
 use Fyre\DB\Handlers\Mysql\MysqlConnection;
 use Fyre\Http\ClientResponse;
+use Fyre\Http\Exceptions\BadRequestException;
 use Fyre\Http\Session\Handlers\FileSessionHandler;
 use Fyre\Log\Handlers\FileLogger;
 use Fyre\Mail\Handlers\SmtpMailer;
 use Fyre\Queue\Handlers\RedisQueue;
+use Fyre\Storage\Handlers\LocalStorage;
 use Fyre\Utility\Path;
 
 return [
@@ -80,7 +82,13 @@ return [
         'level' => E_ALL,
         'log' => true,
         'renderer' => static function(Throwable $exception): ClientResponse|string {
-            $contentType = request()->negotiate('content', ['text/html', 'application/json']);
+            try {
+                $request = request();
+            } catch (BadRequestException) {
+                return 'Bad Request';
+            }
+
+            $contentType = $request->negotiate('content', ['text/html', 'application/json']);
 
             return match ($contentType) {
                 'application/json' => json([
@@ -128,6 +136,9 @@ return [
             'signingKey' => env('QUEUE_SIGNING_KEY'),
         ],
     ],
+    'Router' => [
+        'signingKey' => env('ROUTE_SIGNING_KEY'),
+    ],
     'Session' => [
         'cookie' => [
             'secure' => filter_var(env('SESSION_COOKIE_SECURE', '1'), FILTER_VALIDATE_BOOLEAN),
@@ -136,5 +147,11 @@ return [
             'className' => FileSessionHandler::class,
         ],
         'path' => Path::join(TMP, 'sessions'),
+    ],
+    'Storage' => [
+        'default' => [
+            'className' => LocalStorage::class,
+            'path' => Path::join(STORAGE, 'files'),
+        ],
     ],
 ];
