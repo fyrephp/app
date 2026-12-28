@@ -2,6 +2,13 @@
 
 This file records user-visible changes to the FyrePHP application skeleton. Internal refactors, test-only changes, and other changes that do not affect users are omitted.
 
+## 4.0.1 - 2026-12-28
+
+### Documentation
+
+- Clarify optional formatting checks and test database setup in the README.
+- Update documentation links and the Composer lock file to FyreFramework 4.0.1. Runtime behavior is unchanged.
+
 ## 4.0.0 - 2026-12-28
 
 ### Added

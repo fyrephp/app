@@ -8,16 +8,16 @@
     "packages": [
         {
             "name": "fyre/framework",
-            "version": "v4.0.0",
+            "version": "v4.0.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/fyrephp/framework.git",
-                "reference": "acdcd13930bf6b542cc83acefe6ef27a6b7924a7"
+                "reference": "7d5d257ffae00a5d64c95b01bf85840baff44ef4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fyrephp/framework/zipball/acdcd13930bf6b542cc83acefe6ef27a6b7924a7",
-                "reference": "acdcd13930bf6b542cc83acefe6ef27a6b7924a7",
+                "url": "https://api.github.com/repos/fyrephp/framework/zipball/7d5d257ffae00a5d64c95b01bf85840baff44ef4",
+                "reference": "7d5d257ffae00a5d64c95b01bf85840baff44ef4",
                 "shasum": ""
             },
             "require": {
@@ -108,10 +108,10 @@
             ],
             "support": {
                 "issues": "https://github.com/fyrephp/framework/issues",
-                "source": "https://github.com/fyrephp/framework/tree/v4.0.0"
+                "source": "https://github.com/fyrephp/framework/tree/v4.0.1"
             },
-            "time": "2026-12-27T13:50:59+00:00",
-            "published-time": "2026-12-27T13:51:40+00:00"
+            "time": "2026-12-28T07:45:33+00:00",
+            "published-time": "2026-12-28T07:45:58+00:00"
         },
         {
             "name": "psr/container",

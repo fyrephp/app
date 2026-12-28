@@ -74,15 +74,15 @@ Session, CSRF, and authentication middleware are optional and can be enabled in 
 
 ### Signed URLs
 
-Set `ROUTE_SIGNING_KEY` to a dedicated random secret shared by all application servers before enabling [signed URLs](https://github.com/fyrephp/framework/blob/v4.0.0/docs/routing/url-generation.md#signed-urls). Set `signed: true` on a named route or use a lifetime in seconds such as `signed: 900`. Changing the key invalidates existing links.
+Set `ROUTE_SIGNING_KEY` to a dedicated random secret shared by all application servers before enabling [signed URLs](https://github.com/fyrephp/framework/blob/v4.0.1/docs/routing/url-generation.md#signed-urls). Set `signed: true` on a named route or use a lifetime in seconds such as `signed: 900`. Changing the key invalidates existing links.
 
 ### File storage
 
-The [`storage()` helper](https://github.com/fyrephp/framework/blob/v4.0.0/docs/storage/index.md) uses `Storage.default` and stores files under `storage/files/`, outside the web root. The handler creates the directory on first use. Give the PHP process write access and preserve this directory across deployments.
+The [`storage()` helper](https://github.com/fyrephp/framework/blob/v4.0.1/docs/storage/index.md) uses `Storage.default` and stores files under `storage/files/`, outside the web root. The handler creates the directory on first use. Give the PHP process write access and preserve this directory across deployments.
 
 ### Queues
 
-Redis is the default queue backend. To use a [database queue](https://github.com/fyrephp/framework/blob/v4.0.0/docs/queue/index.md#database), configure the default database and replace the `default` entry under `Queue` in `config/app.php` with the following settings.
+Redis is the default queue backend. To use a [database queue](https://github.com/fyrephp/framework/blob/v4.0.1/docs/queue/index.md#database), configure the default database and replace the `default` entry under `Queue` in `config/app.php` with the following settings.
 
 ```php
 'default' => [
@@ -94,13 +94,13 @@ Redis is the default queue backend. To use a [database queue](https://github.com
 
 Run `./bin/fyre db:queue:setup` once to create the queue tables, then start a worker with `./bin/fyre queue:worker`. Switching handlers leaves existing jobs in their original backend.
 
-Both backends support [signed queue messages](https://github.com/fyrephp/framework/blob/v4.0.0/docs/queue/index.md#signing-queue-messages). Set `QUEUE_SIGNING_KEY` to the same secret on every producer and worker. Leave it empty for unsigned queues. Follow the signing guide before enabling signing or rotating keys with existing jobs or failures.
+Both backends support [signed queue messages](https://github.com/fyrephp/framework/blob/v4.0.1/docs/queue/index.md#signing-queue-messages). Set `QUEUE_SIGNING_KEY` to the same secret on every producer and worker. Leave it empty for unsigned queues. Follow the signing guide before enabling signing or rotating keys with existing jobs or failures.
 
 ### Scheduled tasks
 
 The default schedule in `config/schedule.php` runs `db:lock:purge` daily at 02:00 UTC to remove expired database locks. If your application has no database connection, remove this task before starting the scheduler.
 
-Run `./bin/fyre schedule:list` to preview the next run times. To [run scheduled tasks](https://github.com/fyrephp/framework/blob/v4.0.0/docs/console/scheduling.md), configure one cron entry to run `./bin/fyre schedule:run` from the project root every minute.
+Run `./bin/fyre schedule:list` to preview the next run times. To [run scheduled tasks](https://github.com/fyrephp/framework/blob/v4.0.1/docs/console/scheduling.md), configure one cron entry to run `./bin/fyre schedule:run` from the project root every minute.
 
 ## Hosting
 
@@ -112,33 +112,25 @@ Set `APP_DEBUG=0` in production. Use the built-in server for local development o
 
 Continue with the FyreFramework guides:
 
-- [Getting Started](https://github.com/fyrephp/framework/blob/v4.0.0/docs/getting-started.md)
-- [Routing](https://github.com/fyrephp/framework/blob/v4.0.0/docs/routing/index.md)
-- [Deployment](https://github.com/fyrephp/framework/blob/v4.0.0/docs/deployment.md)
+- [Getting Started](https://github.com/fyrephp/framework/blob/v4.0.1/docs/getting-started.md)
+- [Routing](https://github.com/fyrephp/framework/blob/v4.0.1/docs/routing/index.md)
+- [Deployment](https://github.com/fyrephp/framework/blob/v4.0.1/docs/deployment.md)
 
 ## Development checks
 
-```sh
-composer cs
-composer stan
-composer test
-```
+Run `composer stan` for static analysis.
 
-Use `composer cs:fix` to apply the framework's formatting rules.
+If you use the formatting rules in `.php-cs-fixer.dist.php`, run `composer cs` to preview changes or `composer cs:fix` to apply them.
 
 ## Testing
 
-`autoload.php` initializes the application and loads its configuration. The HTTP and CLI entry points then call `Application::boot()`. `tests/bootstrap.php` applies test settings, adds test connection aliases, disables cache, unregisters the PHP error handler, and disables CLI error rendering before calling boot.
+Add tests under `tests/TestCase/` and run `composer test` from the project root. The supplied tests run without a database or Redis.
 
-`config/app.php` defines `Database.test` using separate `TEST_DB_*` settings from `config/.env.example`. They do not fall back to application database credentials. The test bootstrap aliases `Database.default` to `Database.test`; for each additional application connection, add a corresponding `Database.test_<name>` configuration in `config/app.php`. Create the test databases and prepare their schemas before running fixture tests. Automatic fixtures require configured `test` or `test_*` write connections and truncate affected tables during cleanup. The supplied tests do not require a database or Redis server.
+Before using fixtures, set the `TEST_DB_*` variables shown in `config/.env.example` and prepare the schema in a dedicated test database. **Fixture cleanup truncates affected tables.** The test settings do not fall back to application database credentials.
 
-Add `Fyre\TestSuite\Traits\QueueTestTrait` to tests asserting dispatches; it captures jobs without Redis or job execution and clears them between tests. If boot or fixture setup dispatches jobs, configure the affected queues with `Fyre\TestSuite\Queue\Handlers\TestQueue` in `tests/bootstrap.php` before that work. Tests exercising real Redis behavior must configure a dedicated Redis database and a distinct `prefix` per parallel process.
+`tests/bootstrap.php` redirects `Database.default` to `Database.test`. For each additional application connection, define a corresponding `Database.test_<name>` in `config/app.php`.
 
-Cache is disabled by default. Add `Fyre\TestSuite\Traits\CacheTestTrait` to tests needing functioning, isolated array caches. Queue and cache traits run after base `TestCase::setUp()`, including fixture loading. Apply any required handler settings in the bootstrap before boot or fixture work retains service references.
-
-HTTP integration tests render error responses by default. Call `$this->disableErrorRendering()` when expecting the original exception; rendering is restored automatically during cleanup. Put `expectException()` and, where practical, `expectExceptionMessageIs()` before the operation being tested.
-
-See the framework's [test configuration guide](https://github.com/fyrephp/framework/blob/v4.0.0/docs/testing/configuration.md) for the APIs and lifecycle details.
+See the [test configuration guide](https://github.com/fyrephp/framework/blob/v4.0.1/docs/testing/configuration.md) for database isolation, queued jobs, caching, and error handling.
 
 ## License
 
